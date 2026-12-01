@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Detective player profile, credentials metadata, and persistent career game save data.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth user ID",
+          "maxLength": 128
+        },
+        "username": {
+          "type": "string",
+          "description": "Detective callsign / username handle",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Player email address",
+          "maxLength": 128
+        },
+        "caseStreak": {
+          "type": "number",
+          "description": "Current consecutive case solve streak"
+        },
+        "careerStats": {
+          "type": "object",
+          "description": "Career statistics and unlocked badges"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Registration timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last save timestamp"
+        }
+      },
+      "required": [
+        "userId",
+        "username",
+        "email",
+        "caseStreak",
+        "careerStats"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores individual detective game progress, streak, and career blotter stats."
+    }
+  }
+}

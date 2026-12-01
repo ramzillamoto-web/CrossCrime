@@ -1,0 +1,6 @@
+{
+  "name": "Crossword & Word Search 3D",
+  "description": "A modern, entertaining, semi-3D interactive crossword and word search puzzle game with physical tile animations, smart hints, and custom levels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
