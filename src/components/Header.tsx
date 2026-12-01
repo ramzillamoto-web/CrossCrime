@@ -12,11 +12,9 @@ import {
   Link2,
   Menu,
   X,
-  UserCheck,
-  LogOut,
   Shield,
 } from 'lucide-react';
-import { DifficultyLevel, PlayerProfile } from '../types/game';
+import { DifficultyLevel } from '../types/game';
 
 interface HeaderProps {
   isMuted: boolean;
@@ -31,9 +29,6 @@ interface HeaderProps {
   isRushMode?: boolean;
   onToggleRushMode?: () => void;
   onToggleStreakProgress?: () => void;
-  currentUser?: PlayerProfile | null;
-  onSignOut?: () => void;
-  onOpenAuthModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -49,9 +44,6 @@ export const Header: React.FC<HeaderProps> = ({
   isRushMode = false,
   onToggleRushMode,
   onToggleStreakProgress,
-  currentUser,
-  onSignOut,
-  onOpenAuthModal,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -197,41 +189,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {isMuted ? <VolumeX className="w-3.5 h-3.5 text-[#78716c]" /> : <Volume2 className="w-3.5 h-3.5 text-[#dc2626]" />}
           </button>
-
-          {/* Desktop Detective Cloud Profile Badge */}
-          {currentUser ? (
-            <div className="flex items-center gap-1 pl-1.5 border-l border-[#d6cbb8]">
-              <div
-                title={`Authenticated Detective: ${currentUser.username} (${currentUser.email}) - Cloud Save Active`}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold rounded-md border border-[#b45309]/30 bg-[#fef3c7] text-[#78350f] shadow-2xs whitespace-nowrap"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span className="max-w-[110px] truncate uppercase">DET. {currentUser.username}</span>
-              </div>
-              {onSignOut && (
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  title="Sign Out of Detective Bureau"
-                  className="p-1.5 text-[#78716c] hover:text-[#dc2626] bg-white border border-[#d6cbb8] hover:bg-[#fee2e2]/60 rounded-md transition-colors"
-                  aria-label="Sign out"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          ) : (
-            onOpenAuthModal && (
-              <button
-                type="button"
-                onClick={onOpenAuthModal}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-typewriter font-bold text-white bg-[#dc2626] hover:bg-[#b91c1c] rounded-md transition-all whitespace-nowrap shadow-xs"
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                <span>REGISTER</span>
-              </button>
-            )
-          )}
         </div>
 
         {/* Right Mobile: Compact single-row with min 44x44px touch targets */}
@@ -315,64 +272,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <X className="w-5 h-5 text-[#dc2626]" />
               </button>
             </div>
-
-            {/* Mobile Detective Account Dossier Card */}
-            {currentUser ? (
-              <div className="p-3 rounded-xl bg-[#fef3c7]/80 border border-[#b45309]/30 flex items-center justify-between shadow-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-[#1c1917] text-[#f59e0b] flex items-center justify-center shrink-0 border border-[#f59e0b]/50">
-                    <Shield className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#b45309] font-bold">
-                        Enrolled Detective
-                      </span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    </div>
-                    <div className="text-sm font-bold text-[#1c1917] truncate font-typewriter uppercase">
-                      DET. {currentUser.username}
-                    </div>
-                    <div className="text-[11px] text-[#78716c] truncate font-mono">
-                      {currentUser.email}
-                    </div>
-                  </div>
-                </div>
-                {onSignOut && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      onSignOut();
-                    }}
-                    title="Sign Out of Detective Bureau"
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white border border-[#d6cbb8] text-[#dc2626] hover:bg-[#fee2e2] active:scale-95 transition-all shrink-0 ml-2"
-                    aria-label="Sign Out"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            ) : (
-              onOpenAuthModal && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onOpenAuthModal();
-                  }}
-                  className="min-h-[48px] w-full px-3.5 py-2.5 rounded-xl border border-[#b91c1c] bg-[#dc2626] active:bg-[#b91c1c] text-white flex items-center justify-between text-left transition-all shadow-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <UserCheck className="w-5 h-5 text-white" />
-                    <span className="text-sm font-bold font-typewriter">Register Detective Badge</span>
-                  </div>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/30">
-                    REQUIRED
-                  </span>
-                </button>
-              )
-            )}
 
             {/* Menu Items Grid: All >=44px touch targets with crisp contrast */}
             <div className="grid grid-cols-1 gap-2 pt-1 font-typewriter">

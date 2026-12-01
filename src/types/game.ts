@@ -101,13 +101,3 @@ export interface CareerStats {
   lastDailyDate?: string;
   badges: Record<string, boolean>;
 }
-
-export interface PlayerProfile {
-  userId: string;
-  username: string;
-  email: string;
-  caseStreak: number;
-  careerStats: CareerStats;
-  createdAt?: string;
-  updatedAt?: string;
-}

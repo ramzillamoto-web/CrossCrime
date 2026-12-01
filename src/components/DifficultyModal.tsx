@@ -2,12 +2,14 @@ import React from 'react';
 import { Shield, Sparkles, Compass, EyeOff, Check, X, Flame, Search } from 'lucide-react';
 import { DifficultyLevel } from '../types/game';
 import { soundFx } from '../utils/audio';
+import { getCaseSummary } from '../utils/caseProgress';
 
 interface DifficultyModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentDifficulty: DifficultyLevel;
   onSelectDifficulty: (difficulty: DifficultyLevel) => void;
+  currentTheme?: string;
 }
 
 export const DifficultyModal: React.FC<DifficultyModalProps> = ({
@@ -15,6 +17,7 @@ export const DifficultyModal: React.FC<DifficultyModalProps> = ({
   onClose,
   currentDifficulty,
   onSelectDifficulty,
+  currentTheme = 'noir',
 }) => {
   if (!isOpen) return null;
 
@@ -70,6 +73,24 @@ export const DifficultyModal: React.FC<DifficultyModalProps> = ({
                   EASY // 10×10 GRID
                 </span>
                 <span className="text-[11px] font-mono text-white/80 font-bold">11 Clues</span>
+                {(() => {
+                  const s = getCaseSummary(currentTheme, 'easy');
+                  if (s.isCompleted) {
+                    return (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500 font-bold">
+                        ✓ SOLVED
+                      </span>
+                    );
+                  }
+                  if (s.foundCount > 0) {
+                    return (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#7c070e] text-white border border-[#dc2626] font-bold">
+                        {s.foundCount}/{s.totalCount} SAVED
+                      </span>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
               {normalizedCurrent === 'easy' && (
                 <div className="flex items-center gap-1 text-xs font-bold text-emerald-400 font-mono">
@@ -118,6 +139,24 @@ export const DifficultyModal: React.FC<DifficultyModalProps> = ({
                   NORMAL // 14×14 GRID
                 </span>
                 <span className="text-[11px] font-mono text-white/80 font-bold">18 Clues</span>
+                {(() => {
+                  const s = getCaseSummary(currentTheme, 'normal');
+                  if (s.isCompleted) {
+                    return (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500 font-bold">
+                        ✓ SOLVED
+                      </span>
+                    );
+                  }
+                  if (s.foundCount > 0) {
+                    return (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#50050a] text-white border border-[#dc2626] font-bold">
+                        {s.foundCount}/{s.totalCount} SAVED
+                      </span>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
               {normalizedCurrent === 'normal' && (
                 <div className="flex items-center gap-1 text-xs font-bold text-white font-mono">
@@ -167,6 +206,24 @@ export const DifficultyModal: React.FC<DifficultyModalProps> = ({
                   HARD // 18×18 MASTER GRID
                 </span>
                 <span className="text-[11px] font-mono text-white font-bold">Secret Clues</span>
+                {(() => {
+                  const s = getCaseSummary(currentTheme, 'hard');
+                  if (s.isCompleted) {
+                    return (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500 font-bold">
+                        ✓ SOLVED
+                      </span>
+                    );
+                  }
+                  if (s.foundCount > 0) {
+                    return (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#50050a] text-white border border-[#dc2626] font-bold">
+                        {s.foundCount}/{s.totalCount} SAVED
+                      </span>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
               {normalizedCurrent === 'hard' && (
                 <div className="flex items-center gap-1 text-xs font-bold text-white font-mono">

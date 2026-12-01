@@ -1,8 +1,9 @@
 import React from 'react';
 import { Award, Shield, Calendar, Flame, Zap, Trophy, CheckCircle2, Lock, Star, ChevronRight, X } from 'lucide-react';
-import { CareerStats, DetectiveBadge, PlayerProfile } from '../types/game';
+import { CareerStats, DetectiveBadge, DifficultyLevel } from '../types/game';
 import { soundFx } from '../utils/audio';
 import { CaseSolveStreakProgress } from './CaseSolveStreakProgress';
+import { getCaseSummary } from '../utils/caseProgress';
 
 interface CareerBlotterModalProps {
   isOpen: boolean;
@@ -10,7 +11,7 @@ interface CareerBlotterModalProps {
   stats: CareerStats;
   onStartDailyCase: () => void;
   caseStreak?: number;
-  currentUser?: PlayerProfile | null;
+  onSelectCase?: (theme: 'noir' | 'summer' | 'tropical' | 'sweets', diff: DifficultyLevel) => void;
 }
 
 export const CareerBlotterModal: React.FC<CareerBlotterModalProps> = ({
@@ -19,7 +20,7 @@ export const CareerBlotterModal: React.FC<CareerBlotterModalProps> = ({
   stats,
   onStartDailyCase,
   caseStreak = 0,
-  currentUser,
+  onSelectCase,
 }) => {
   if (!isOpen) return null;
 
@@ -128,18 +129,12 @@ export const CareerBlotterModal: React.FC<CareerBlotterModalProps> = ({
               </div>
               <div>
                 <span className="text-[10px] font-mono text-white/80 uppercase tracking-widest block font-bold">
-                  {currentUser ? `DET. ${currentUser.username} // ${currentRank.badge}` : `OFFICIAL CLEARANCE // ${currentRank.badge}`}
+                  OFFICIAL CLEARANCE // {currentRank.badge}
                 </span>
                 <div className="flex items-center gap-2">
                   <h3 className="text-xl font-headline font-black tracking-wide text-white">
                     {currentRank.title}
                   </h3>
-                  {currentUser && (
-                    <span className="inline-flex items-center gap-1 text-[9px] font-mono bg-[#50050a] text-white border border-[#dc2626] px-1.5 py-0.5 rounded uppercase font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] animate-pulse" />
-                      Cloud Synced
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
@@ -230,6 +225,84 @@ export const CareerBlotterModal: React.FC<CareerBlotterModalProps> = ({
             <span>Launch Daily Case</span>
             <ChevronRight className="w-4 h-4 text-white" />
           </button>
+        </div>
+
+        {/* Forensic Case Files Archive & Progress (Saved for each case) */}
+        <div className="flex flex-col gap-2 p-3 sm:p-4 rounded-2xl bg-[#141418] border-2 border-[#dc2626]/70 shadow-md">
+          <div className="flex items-center justify-between border-b border-[#dc2626]/40 pb-2">
+            <div>
+              <span className="text-xs font-headline font-bold text-white uppercase tracking-wide block">
+                Case Files Docket & Progress (12 Cases)
+              </span>
+              <span className="text-[10px] text-white/70 font-typewriter">
+                Saved locally per case. Tap any clearance level to launch or resume investigation.
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            {([
+              { id: 'noir', name: 'Crosscrime', emoji: '🩸' },
+              { id: 'summer', name: 'Summer Homicide', emoji: '☀️' },
+              { id: 'tropical', name: 'Smuggler Cartel', emoji: '🏝️' },
+              { id: 'sweets', name: 'Sweet Poison', emoji: '🧪' },
+            ] as const).map((caseFile) => (
+              <div
+                key={caseFile.id}
+                className="bg-[#0e0e11] border border-[#dc2626]/40 rounded-xl p-2.5 flex flex-col gap-2"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-headline font-bold text-xs text-white">
+                    <span>{caseFile.emoji}</span>
+                    <span>{caseFile.name}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1">
+                  {(['easy', 'normal', 'hard'] as const).map((diff) => {
+                    const summary = getCaseSummary(caseFile.id, diff);
+                    return (
+                      <button
+                        key={diff}
+                        onClick={() => {
+                          soundFx.playClick();
+                          if (onSelectCase) {
+                            onSelectCase(caseFile.id, diff);
+                            onClose();
+                          }
+                        }}
+                        className={`py-1 px-1.5 rounded-lg border text-center transition-all active:scale-95 flex flex-col items-center justify-center min-h-[40px] cursor-pointer ${
+                          summary.isCompleted
+                            ? 'bg-emerald-950/80 border-emerald-500 text-emerald-300 hover:bg-emerald-900/90'
+                            : summary.foundCount > 0
+                            ? 'bg-[#7c070e]/80 border-[#dc2626] text-white hover:bg-[#991b1b]'
+                            : 'bg-[#181820] border-[#2a2a35] text-stone-400 hover:border-[#dc2626] hover:text-white'
+                        }`}
+                        title={`${caseFile.name} (${diff.toUpperCase()}): ${
+                          summary.isCompleted
+                            ? `Solved! Best: ${summary.bestTimeSeconds ? `${Math.floor(summary.bestTimeSeconds / 60)}:${(summary.bestTimeSeconds % 60).toString().padStart(2, '0')}` : 'Cleared'}`
+                            : summary.foundCount > 0
+                            ? `${summary.foundCount}/${summary.totalCount} Clues`
+                            : 'Cold File'
+                        }`}
+                      >
+                        <span className="text-[9px] font-bold uppercase tracking-wider block">
+                          {diff}
+                        </span>
+                        <span className="text-[8px] font-mono font-bold block truncate max-w-full">
+                          {summary.isCompleted
+                            ? '✓ SOLVED'
+                            : summary.foundCount > 0
+                            ? `${summary.foundCount}/${summary.totalCount}`
+                            : 'COLD'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Medals & Badges Gallery */}
